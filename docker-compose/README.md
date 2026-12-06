@@ -1,5 +1,7 @@
 # GHCR Docker Compose configuration
 
+The GHCR tags support Linux AMD64, ARM64 and 32-bit ARMv7 (armhf). Docker selects the appropriate image automatically.
+
 This directory contains the two files required to run Community Address Book for RustDesk directly from the published container image:
 
 - `compose.yaml`
@@ -45,7 +47,7 @@ For a normal installation, review at least these values in `.env`:
 
 | Variable | Purpose | Typical value |
 |---|---|---|
-| `RAB_IMAGE_TAG` | Image version to run | `latest` or `0.6.6` |
+| `RAB_IMAGE_TAG` | Image version to run | `latest` or `0.6.7` |
 | `RAB_DATA_DIR` | Persistent application data on the host | `/docker_data/rustdesk-addressbook/data` |
 | `RAB_BACKUP_DIR` | Persistent backups on the host | `/docker_data/rustdesk-addressbook/backups` |
 | `RAB_HTTPS_PUBLISH_PORT` | HTTPS port exposed on the host | `5443` |
@@ -66,7 +68,7 @@ RAB_IMAGE_TAG=latest
 ```
 
 - `latest`: follows the newest published image.
-- `0.6.6`: pins this exact release.
+- `0.6.7`: pins this exact release.
 
 For predictable production operation, use a fixed release tag and update it deliberately.
 

@@ -1,4 +1,4 @@
-FROM python:3.13.18-slim-trixie
+FROM python:3.13.18-slim-trixie AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -9,14 +9,32 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends tzdata openssh-client ca-certificates \
+    && apt-get install -y --no-install-recommends tzdata openssh-client ca-certificates libffi8 libjpeg62-turbo zlib1g \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 rab \
     && useradd --uid 10001 --gid rab --home-dir /app --shell /usr/sbin/nologin rab
 
+FROM base AS dependencies
+ARG TARGETARCH
+ARG TARGETVARIANT
+
+# ARMv7 has no upstream wheels for some of the C extensions.
+# Keep the build tools and headers out of the runtime image.
+RUN if [ "$TARGETARCH/$TARGETVARIANT" = "arm/v7" ]; then \
+        apt-get update \
+        && apt-get install -y --no-install-recommends gcc libc6-dev libffi-dev libjpeg62-turbo-dev zlib1g-dev \
+        && rm -rf /var/lib/apt/lists/*; \
+    fi
+
 COPY requirements.txt .
-RUN python -m pip install --upgrade pip \
-    && python -m pip install --requirement requirements.txt
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/python -m pip install --upgrade pip \
+    && /opt/venv/bin/python -m pip install --only-binary=cryptography --requirement requirements.txt \
+    && /opt/venv/bin/python -m pip check
+
+FROM base AS runtime
+ENV PATH="/opt/venv/bin:$PATH"
+COPY --from=dependencies /opt/venv /opt/venv
 
 COPY --chown=rab:rab . .
 RUN mkdir -p /data /backups /tmp/rab \

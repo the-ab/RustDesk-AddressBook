@@ -1,8 +1,14 @@
-# Community Address Book for RustDesk – Sicherheitsstatus, Release 0.6.6
+# Community Address Book for RustDesk – Sicherheitsstatus, Release 0.6.7
 
-**Stand:** 27.11.2026
+**Stand:** 06.12.2026
 
-**Version:** `0.6.6-security-maintenance` (Release 0.6.6)
+**Version:** `0.6.7-multiarch-security` (Release 0.6.7)
+
+## Änderungen in 0.6.7
+
+- Ein gemeinsames GHCR-Tag für Linux AMD64, ARM64 und ARMv7 (armhf) veröffentlichen. Docker wählt das passende Image automatisch.
+- Verfügbare Debian-Sicherheitsupdates einschließlich OpenSSL 3.5.10 in allen Images einspielen. Das cryptography-Wheel auf 51.0.1 mit OpenSSL 4.1.1 und Authlib auf 1.9.11 aktualisieren.
+- Fehlende Python-Erweiterungen für ARMv7 in einer eigenen Buildstufe erstellen. Compiler und Header bleiben außerhalb des Laufzeitimages.
 
 ## Änderungen in 0.6.6
 
@@ -62,7 +68,7 @@ Der eigentliche Webprozess bleibt unprivilegiert. Ein separater profilierter Ini
 
 ## Dokumentationssprachen
 
-Reguläre Markdown-Dateien sind standardmäßig englisch; deutsche Fassungen tragen die Endung `*.de.md`. README, Administratorhandbuch, WebUI-Hilfe und Release Notes beschreiben 0.6.6; historische Release-Einträge und Beispiele veröffentlichter GHCR-Images behalten ihren ursprünglichen Versionsstand. Die bestehende signierte Updateprüfung, Rollen- und Berechtigungsgrenzen, Setup-Token-Bereinigung, Repository-Sicherheitsprüfung und lokale Testreihe bleiben erhalten.
+Reguläre Markdown-Dateien sind standardmäßig englisch; deutsche Fassungen tragen die Endung `*.de.md`. README, Administratorhandbuch, WebUI-Hilfe und Release Notes beschreiben 0.6.7; historische Release-Einträge und Beispiele veröffentlichter GHCR-Images behalten ihren ursprünglichen Versionsstand. Die bestehende signierte Updateprüfung, Rollen- und Berechtigungsgrenzen, Setup-Token-Bereinigung, Repository-Sicherheitsprüfung und lokale Testreihe bleiben erhalten.
 
 ## Hinweis für öffentliche Repositorys
 

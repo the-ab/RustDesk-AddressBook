@@ -1,5 +1,13 @@
 # Community Address Book for RustDesk — release notes
 
+## Community Address Book for RustDesk 0.6.7 – Multi-architecture security update
+
+Release date: 2026-12-06.
+
+- Publish one GHCR image tag for Linux AMD64, ARM64 and ARMv7 (armhf). Docker selects the image for the host automatically.
+- Apply available Debian security updates, including OpenSSL 3.5.10, to every image. Update the cryptography wheel to 51.0.1 with OpenSSL 4.1.1 and Authlib to 1.9.11.
+- Build missing ARMv7 Python extensions in a separate stage and keep the compiler and headers out of the runtime image.
+
 ## Community Address Book for RustDesk 0.6.6 – Security maintenance
 
 Release date: 2026-11-27.
