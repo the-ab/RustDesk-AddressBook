@@ -1,5 +1,13 @@
 # Community-Adressbuch für RustDesk – Releasehistorie
 
+## Community-Adressbuch für RustDesk 0.6.7 – Sicherheitsupdate für AMD64 und ARM
+
+Release-Datum: 06.12.2026.
+
+- Ein gemeinsames GHCR-Tag für Linux AMD64, ARM64 und ARMv7 (armhf) veröffentlichen. Docker wählt das passende Image automatisch.
+- Verfügbare Debian-Sicherheitsupdates einschließlich OpenSSL 3.5.10 in allen Images einspielen. Das cryptography-Wheel auf 51.0.1 mit OpenSSL 4.1.1 und Authlib auf 1.9.11 aktualisieren.
+- Fehlende Python-Erweiterungen für ARMv7 in einer eigenen Buildstufe erstellen. Compiler und Header bleiben außerhalb des Laufzeitimages.
+
 ## Community-Adressbuch für RustDesk 0.6.6 – Sicherheitsupdate
 
 Release-Datum: 27.11.2026.
