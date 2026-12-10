@@ -1,5 +1,9 @@
 # Community-Adressbuch für RustDesk – Releasehistorie
 
+## 0.6.8 – Debian-Sicherheitsupdate
+
+- Debian-glibc mindestens auf 2.41-12+deb13u6 aktualisieren (CVE-2026-136270). Die bisherigen Architekturen und signierten Update-Wege bleiben erhalten.
+
 ## Community-Adressbuch für RustDesk 0.6.7 – Sicherheitsupdate für AMD64 und ARM
 
 Release-Datum: 06.12.2026.

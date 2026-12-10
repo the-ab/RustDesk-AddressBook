@@ -10,6 +10,7 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends tzdata openssh-client ca-certificates libffi8 libjpeg62-turbo zlib1g \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge 2.41-12+deb13u6 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 rab \
     && useradd --uid 10001 --gid rab --home-dir /app --shell /usr/sbin/nologin rab

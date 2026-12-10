@@ -1,8 +1,12 @@
-# Community Address Book for RustDesk – Sicherheitsstatus, Release 0.6.7
+# Community Address Book for RustDesk – Sicherheitsstatus, Release 0.6.8
 
-**Stand:** 06.12.2026
+**Stand:** 10.12.2026
 
-**Version:** `0.6.7-multiarch-security` (Release 0.6.7)
+**Version:** `0.6.8-debian-security` (Release 0.6.8)
+
+## 0.6.8 – Debian-Sicherheitsupdate
+
+- Debian-glibc mindestens auf 2.41-12+deb13u6 aktualisieren (CVE-2026-136270). Die bisherigen Architekturen und signierten Update-Wege bleiben erhalten.
 
 ## Änderungen in 0.6.7
 
