@@ -6,13 +6,11 @@ A self-hosted web address book for RustDesk environments, packaged as a Docker p
 
 > English is the default documentation language. The German edition is available as [`README.de.md`](README.de.md).
 
-## New in 0.6.7
+## New in 0.6.8
 
-Released on 2026-12-06. Signed source packages are available from GitHub Releases; the GHCR image is published as 0.6.7 and latest.
+Released on 2026-12-10. Signed source packages are available from GitHub Releases; the GHCR image is published as 0.6.8 and latest.
 
-- Publish one GHCR image tag for Linux AMD64, ARM64 and ARMv7 (armhf). Docker selects the image for the host automatically.
-- Apply available Debian security updates, including OpenSSL 3.5.10, to every image. Update the cryptography wheel to 51.0.1 with OpenSSL 4.1.1 and Authlib to 1.9.11.
-- Build missing ARMv7 Python extensions in a separate stage and keep the compiler and headers out of the runtime image.
+- Update Debian glibc to at least 2.41-12+deb13u6 (CVE-2026-136270). Existing architectures and signed update paths are unchanged.
 
 See the [full release notes](docs/releases/RELEASE_NOTES.md). Before a source upgrade from 0.6.2, follow the [one-time updater preparation](ADMIN-GUIDE.md#source-upgrade-from-062) in the Admin Guide.
 
@@ -24,7 +22,7 @@ The published container image is available as:
 
 ```text
 ghcr.io/the-ab/rustdesk-addressbook:latest
-ghcr.io/the-ab/rustdesk-addressbook:0.6.7
+ghcr.io/the-ab/rustdesk-addressbook:0.6.8
 ```
 
 The `docker-compose/` directory contains the dedicated image-based `compose.yaml` and `.env.example`. All environment variables are documented in [`docker-compose/README.md`](docker-compose/README.md); the German edition is available as [`docker-compose/README.de.md`](docker-compose/README.de.md). No project source files are required for this installation method:
@@ -39,15 +37,15 @@ docker exec rustdesk-addressbook python -c 'import json; print(json.load(open("/
 
 The final command prints the one-time setup token. After the first administrator is created successfully, the token is removed from `config.json`.
 
-Use `RAB_IMAGE_TAG=latest` to track the newest published image or `RAB_IMAGE_TAG=0.6.7` to pin the published 0.6.7 image. Persistent data and backups are stored in the host paths configured in `.env`.
+Use `RAB_IMAGE_TAG=latest` to track the newest published image or `RAB_IMAGE_TAG=0.6.8` to pin the published 0.6.8 image. Persistent data and backups are stored in the host paths configured in `.env`.
 
 ### Source/release archive installation
 
-Download the signed 0.6.7 source package from the repository’s Releases page:
+Download the signed 0.6.8 source package from the repository’s Releases page:
 
 ```bash
 cd /opt
-unzip rustdesk-addressbook-v0.6.7.zip
+unzip rustdesk-addressbook-v0.6.8.zip
 cd rustdesk-addressbook
 chmod +x scripts/install.sh scripts/update.sh
 ./scripts/install.sh
@@ -69,7 +67,7 @@ Place the signed update assets in `updates/`:
 
 ```bash
 cd /opt/rustdesk-addressbook
-cp /path/to/rustdesk-addressbook-update-flat-v0.6.7.zip* updates/
+cp /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip* updates/
 ./scripts/update.sh
 ```
 

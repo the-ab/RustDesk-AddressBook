@@ -1,11 +1,7 @@
-0.6.7-multiarch-security — 2026-12-06 (release)
+0.6.8-debian-security — 2026-12-10 (release)
 
 [de]
-- Ein gemeinsames GHCR-Tag für Linux AMD64, ARM64 und ARMv7 (armhf) veröffentlichen. Docker wählt das passende Image automatisch.
-- Verfügbare Debian-Sicherheitsupdates einschließlich OpenSSL 3.5.10 in allen Images einspielen. Das cryptography-Wheel auf 51.0.1 mit OpenSSL 4.1.1 und Authlib auf 1.9.11 aktualisieren.
-- Fehlende Python-Erweiterungen für ARMv7 in einer eigenen Buildstufe erstellen. Compiler und Header bleiben außerhalb des Laufzeitimages.
+- Debian-glibc mindestens auf 2.41-12+deb13u6 aktualisieren (CVE-2026-136270). Die bisherigen Architekturen und signierten Update-Wege bleiben erhalten.
 
 [en]
-- Publish one GHCR image tag for Linux AMD64, ARM64 and ARMv7 (armhf). Docker selects the image for the host automatically.
-- Apply available Debian security updates, including OpenSSL 3.5.10, to every image. Update the cryptography wheel to 51.0.1 with OpenSSL 4.1.1 and Authlib to 1.9.11.
-- Build missing ARMv7 Python extensions in a separate stage and keep the compiler and headers out of the runtime image.
+- Update Debian glibc to at least 2.41-12+deb13u6 (CVE-2026-136270). Existing architectures and signed update paths are unchanged.
