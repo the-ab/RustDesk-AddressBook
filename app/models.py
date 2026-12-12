@@ -152,7 +152,7 @@ class Device(db.Model):
     notes = db.Column(db.Text, nullable=True)
     favorite = db.Column(db.Boolean, default=False, nullable=False)
     online = db.Column(db.Boolean, default=False, nullable=False)
-    group_id = db.Column(db.Integer, db.ForeignKey("groups.id"), nullable=True)
+    group_id = db.Column(db.Integer, db.ForeignKey("groups.id"), nullable=True, index=True)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 

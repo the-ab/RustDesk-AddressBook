@@ -86,7 +86,7 @@
                   </select>
                 </div>
               </div>
-              <div class="small text-secondary text-nowrap align-self-center group-field" data-label="{{ t('groups.assigned', 'Gerät(e) zugeordnet') }}">{{ group.devices.count() }} {{ t('groups.assigned', 'Gerät(e) zugeordnet') }}</div>
+              <div class="small text-secondary text-nowrap align-self-center group-field" data-label="{{ t('groups.assigned', 'Gerät(e) zugeordnet') }}">{{ device_counts.get(group.id, 0) }} {{ t('groups.assigned', 'Gerät(e) zugeordnet') }}</div>
               <div class="d-flex justify-content-lg-end gap-1 group-actions group-field" data-label="{{ t('common.actions', 'Aktionen') }}">
                 <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('devices', group=group.id) }}" title="{{ t('groups.show_devices', 'Geräte anzeigen') }}"><i class="bi bi-hdd-network"></i></a>
                 <button class="btn btn-outline-primary btn-sm" type="submit" title="{{ t('common.save', 'Speichern') }}"><i class="bi bi-save"></i></button>
