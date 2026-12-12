@@ -6,18 +6,14 @@ Ein selbst gehostetes Web-Adressbuch für RustDesk-Umgebungen als Docker-Projekt
 
 > Die englische Dokumentation ist die Standardfassung. Deutsche Dateien tragen die Endung `*.de.md`.
 
-## Vorschau 0.6.9
+## Neu in 0.6.9
+
+Veröffentlicht am 12.12.2026. Signierte Quellpakete stehen in GitHub Releases bereit; das GHCR-Image ist als 0.6.9 und latest verfügbar.
 
 - Die Geräteansicht lädt 50 Einträge pro Seite. Suche, Filter und Sortierung gelten für alle sichtbaren Geräte.
 - Die Gruppenübersicht zählt Geräte in einer gemeinsamen Abfrage. Der SQLite-Import gleicht RustDesk-IDs blockweise ab.
 - Parallele automatische hbbs-Abfragen teilen sich einen Prüflauf. Status- und Updateergebnisse werden jeweils in einer Transaktion gespeichert.
 - Browser speichern versionierte CSS- und JavaScript-Dateien länger. Gunicorn startet im schreibgeschützten Container ohne Steuer-Socket.
-
-## Neu in 0.6.8
-
-Veröffentlicht am 10.12.2026. Signierte Quellpakete stehen in GitHub Releases bereit; das GHCR-Image ist als 0.6.8 und latest verfügbar.
-
-- Debian-glibc mindestens auf 2.41-12+deb13u6 aktualisieren (CVE-2026-136270). Die bisherigen Architekturen und signierten Update-Wege bleiben erhalten.
 
 Siehe [vollständige Release Notes](docs/releases/RELEASE_NOTES.de.md). Vor einem Quellcode-Upgrade von 0.6.2 die [einmalige Updater-Vorbereitung](ADMIN-GUIDE.de.md#quellcode-upgrade-von-062) im Administratorhandbuch durchführen.
 
@@ -29,7 +25,7 @@ Das veröffentlichte Container-Image steht unter folgenden Tags bereit:
 
 ```text
 ghcr.io/the-ab/rustdesk-addressbook:latest
-ghcr.io/the-ab/rustdesk-addressbook:0.6.8
+ghcr.io/the-ab/rustdesk-addressbook:0.6.9
 ```
 
 Der Ordner `docker-compose/` enthält die dafür vorgesehene `compose.yaml` und `.env.example`. Alle Umgebungsvariablen sind in [`docker-compose/README.de.md`](docker-compose/README.de.md) beschrieben; die englische Fassung liegt unter [`docker-compose/README.md`](docker-compose/README.md). Für diese Installationsart werden keine Projektquellcode-Dateien benötigt:
@@ -44,15 +40,15 @@ docker exec rustdesk-addressbook python -c 'import json; print(json.load(open("/
 
 Der letzte Befehl zeigt das einmalige Setup-Token an. Nach erfolgreicher Erstellung des ersten Administrators wird es aus `config.json` entfernt.
 
-Mit `RAB_IMAGE_TAG=latest` wird immer das neueste veröffentlichte Image verwendet. Mit `RAB_IMAGE_TAG=0.6.8` bleibt die Installation beim veröffentlichten Image 0.6.8. Persistente Daten und Backups liegen in den in `.env` eingestellten Hostpfaden.
+Mit `RAB_IMAGE_TAG=latest` wird immer das neueste veröffentlichte Image verwendet. Mit `RAB_IMAGE_TAG=0.6.9` bleibt die Installation beim veröffentlichten Image 0.6.9. Persistente Daten und Backups liegen in den in `.env` eingestellten Hostpfaden.
 
 ### Installation aus dem Release-Archiv mit lokalem Build
 
-Das signierte Quellpaket 0.6.8 von der Releases-Seite des Repositorys herunterladen:
+Das signierte Quellpaket 0.6.9 von der Releases-Seite des Repositorys herunterladen:
 
 ```bash
 cd /opt
-unzip rustdesk-addressbook-v0.6.8.zip
+unzip rustdesk-addressbook-v0.6.9.zip
 cd rustdesk-addressbook
 chmod +x scripts/install.sh scripts/update.sh
 ./scripts/install.sh
@@ -74,7 +70,7 @@ Signierte Update-Dateien nach `updates/` kopieren:
 
 ```bash
 cd /opt/rustdesk-addressbook
-cp /pfad/rustdesk-addressbook-update-flat-v0.6.8.zip* updates/
+cp /pfad/rustdesk-addressbook-update-flat-v0.6.9.zip* updates/
 ./scripts/update.sh
 ```
 

@@ -1,44 +1,42 @@
 # Community Address Book for RustDesk – Admin Guide
 
-## Preview 0.6.9
+## Version 0.6.9 — 2026-12-12
+
+This guide covers release 0.6.9, published on 2026-12-12. Signed source packages are available from GitHub Releases; GHCR images use tags 0.6.9 and latest.
 
 - The device view loads 50 entries per page. Search, filters and sorting apply to all visible devices.
 - The groups page counts devices in one query. SQLite imports look up RustDesk IDs in batches.
 - Concurrent automatic hbbs checks share one run. Each status or update result is saved in a single transaction.
 - Browsers cache versioned CSS and JavaScript files for longer. Gunicorn starts without a control socket in the read-only container.
 
-## Version 0.6.8 — 2026-12-10
-
-This guide covers release 0.6.8, published on 2026-12-10. Signed source packages are available from GitHub Releases; GHCR images use tags 0.6.8 and latest.
-
 See [release notes](docs/releases/RELEASE_NOTES.md) for the complete changes.
 
-### Upgrade from 0.6.3 through 0.6.7 to 0.6.8
+### Upgrade from 0.6.3 through 0.6.8 to 0.6.9
 
-Use the normal signed update path below. If the installed updater has lost its executable bit, start it with `bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip`. Since 0.6.4, the release stores all five shell scripts as executable in Git and the ZIP, and the updater restores their execute bits after extraction. Existing data and configuration follow the established snapshot/rollback path.
+Use the normal signed update path below. If the installed updater has lost its executable bit, start it with `bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip`. Since 0.6.4, the release stores all five shell scripts as executable in Git and the ZIP, and the updater restores their execute bits after extraction. Existing data and configuration follow the established snapshot/rollback path.
 
 ### Source upgrade from 0.6.2
 
 The updater already installed in 0.6.2 has no complete rollback. Before the first upgrade, verify the new flat ZIP and its checksum signature with your existing trusted public key, then install both corrected updater files into the existing `scripts/` directory:
 
 ```bash
-openssl pkeyutl -verify -pubin -inkey scripts/keys/update-signing-public-v1.pem -rawin -in /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip.sha256 -sigfile /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip.sig
-(cd /path/to && sha256sum -c rustdesk-addressbook-update-flat-v0.6.8.zip.sha256)
-unzip -o /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip scripts/update.sh scripts/update_transaction.py -d .
-bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip
+openssl pkeyutl -verify -pubin -inkey scripts/keys/update-signing-public-v1.pem -rawin -in /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip.sha256 -sigfile /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip.sig
+(cd /path/to && sha256sum -c rustdesk-addressbook-update-flat-v0.6.9.zip.sha256)
+unzip -o /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip scripts/update.sh scripts/update_transaction.py -d .
+bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip
 ```
 
 This preparation is only needed for the first upgrade from an installed 0.6.2 updater. An already installed 0.6.3 does not need it again.
 
 Keep the generated pre-update directory. If the host or updater is killed before automatic rollback completes, stop the service and run `python3 /path/to/preupdate/update_transaction.py rollback /path/to/preupdate`, then build/start the restored Compose installation and check its health. Do not start a second update against a partially restored installation. For GHCR installations, pull/recreate the chosen published image through `docker-compose/`; the source ZIP updater is for source installations.
 
-This guide describes installation, updates, operation, imports, backups, security, and troubleshooting for version `0.6.8-debian-security`.
+This guide describes installation, updates, operation, imports, backups, security, and troubleshooting for version `0.6.9-performance`.
 
 > English is the default documentation language. The German edition is available as [`ADMIN-GUIDE.de.md`](ADMIN-GUIDE.de.md).
 
 ## Overview
 
-Community Address Book for RustDesk is an independent web address book for self-hosted RustDesk environments. It is not affiliated with, endorsed by, sponsored by, or maintained by RustDesk or Purslane Ltd. Version 0.6.8 adds ARM64 and ARMv7 (armhf) container images and updates the security dependencies on all supported platforms.
+Community Address Book for RustDesk is an independent web address book for self-hosted RustDesk environments. It is not affiliated with, endorsed by, sponsored by, or maintained by RustDesk or Purslane Ltd. Version 0.6.9 adds ARM64 and ARMv7 (armhf) container images and updates the security dependencies on all supported platforms.
 
 **Device management**  
 Name, RustDesk ID, password, group, customer, location, OS/device type, tags and notes.
@@ -56,7 +54,7 @@ Admin/user roles, assigned groups, local 2FA, OIDC, audit log, brute-force locko
 
 ### GHCR image installation
 
-The published image is available as `ghcr.io/the-ab/rustdesk-addressbook:latest` and as the fixed tag `ghcr.io/the-ab/rustdesk-addressbook:0.6.8`. The dedicated files are stored under `docker-compose/`:
+The published image is available as `ghcr.io/the-ab/rustdesk-addressbook:latest` and as the fixed tag `ghcr.io/the-ab/rustdesk-addressbook:0.6.9`. The dedicated files are stored under `docker-compose/`:
 
 - `compose.yaml` – image-based service definition
 - `.env.example` – configuration template
@@ -71,13 +69,13 @@ docker compose up -d
 docker exec rustdesk-addressbook python -c 'import json; print(json.load(open("/data/config.json"))["SETUP_TOKEN"])'
 ```
 
-Set `RAB_IMAGE_TAG=latest` for the newest image or `RAB_IMAGE_TAG=0.6.8` to pin the published 0.6.8 image. This installation path needs only `compose.yaml` and `.env`; project source files are not required.
+Set `RAB_IMAGE_TAG=latest` for the newest image or `RAB_IMAGE_TAG=0.6.9` to pin the published 0.6.9 image. This installation path needs only `compose.yaml` and `.env`; project source files are not required.
 
 ### Source/release archive installation
 
 ```
 cd /opt
-unzip /path/to/rustdesk-addressbook-v0.6.8.zip
+unzip /path/to/rustdesk-addressbook-v0.6.9.zip
 cd rustdesk-addressbook
 chmod +x scripts/install.sh scripts/update.sh
 ./scripts/install.sh
@@ -91,7 +89,7 @@ The values are written to `.env`. When you run `./scripts/install.sh` again, the
 
 ```
 cd /opt/rustdesk-addressbook
-cp /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip* updates/
+cp /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip* updates/
 ./scripts/update.sh
 ```
 
@@ -319,7 +317,7 @@ The settings page uses a category navigation and a detail area. On small screens
 The Web UI checks `latest.txt` at `https://github.com/the-ab/RustDesk-AddressBook/releases/latest/download` by default. Custom non-empty sources remain supported. Set `RAB_UPDATE_BASE_URL=disabled` to disable online checks explicitly; local signed updates remain available.
 
 ```
-rustdesk-addressbook-update-flat-v0.6.8.zip
+rustdesk-addressbook-update-flat-v0.6.9.zip
 [de]
 - Deutsche Änderung 1
 [en]

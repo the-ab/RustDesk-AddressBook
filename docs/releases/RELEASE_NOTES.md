@@ -2,6 +2,8 @@
 
 ## 0.6.9 – Performance improvements
 
+Released on 2026-12-12.
+
 - The device view loads 50 entries per page. Search, filters and sorting apply to all visible devices.
 - The groups page counts devices in one query. SQLite imports look up RustDesk IDs in batches.
 - Concurrent automatic hbbs checks share one run. Each status or update result is saved in a single transaction.

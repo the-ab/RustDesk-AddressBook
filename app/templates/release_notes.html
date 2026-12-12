@@ -137,10 +137,10 @@
 <div class="card app-card">
   <div class="card-body">
     <h2 class="h5">{{ t('release.update_note', 'Update-Hinweis') }}</h2>
-    <p class="text-secondary">{% if app_language == 'en' %}Updating from 0.6.3? If the updater is not executable, use <code>bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip</code>.{% else %}Update von 0.6.3? Fehlt dem Updater das Ausführungsrecht, <code>bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip</code> verwenden.{% endif %}</p>
+    <p class="text-secondary">{% if app_language == 'en' %}Updating from 0.6.3? If the updater is not executable, use <code>bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip</code>.{% else %}Update von 0.6.3? Fehlt dem Updater das Ausführungsrecht, <code>bash scripts/update.sh /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip</code> verwenden.{% endif %}</p>
     <p class="text-secondary">{% if app_language == 'en' %}For the first source upgrade from 0.6.2, verify the new signed package and install both corrected updater files first. See <a href="{{ url_for('help_page') }}#source-upgrade">Help: source upgrade from 0.6.2</a>.{% else %}Vor dem ersten Quellcode-Upgrade von 0.6.2 das neue signierte Paket prüfen und beide korrigierten Updater-Dateien übernehmen. Siehe <a href="{{ url_for('help_page') }}#source-upgrade">Anleitung: Quellcode-Upgrade von 0.6.2</a>.{% endif %}</p>
     <p class="text-secondary mb-2">{{ t('release.option_a', 'Variante A: Kopiere die neue Flat-Update-ZIP in updates/ und starte das Script ohne Parameter.') }}</p>
-    <pre class="codebox">cp /path/to/rustdesk-addressbook-update-flat-v0.6.8.zip* updates/
+    <pre class="codebox">cp /path/to/rustdesk-addressbook-update-flat-v0.6.9.zip* updates/
 ./scripts/update.sh</pre>
     <p class="text-secondary mb-2 mt-3">{{ t('release.option_b', 'Variante B: Starte nur das Script. Es prüft lokale Updates und danach standardmäßig das neueste GitHub-Release des Projekts.') }}</p>
     <pre class="codebox">./scripts/update.sh</pre>

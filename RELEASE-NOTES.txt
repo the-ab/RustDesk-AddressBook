@@ -1,4 +1,4 @@
-0.6.9-performance — 2026-12-12 (candidate)
+0.6.9-performance — 2026-12-12 (release)
 
 [de]
 - Die Geräteansicht lädt 50 Einträge pro Seite. Suche, Filter und Sortierung gelten für alle sichtbaren Geräte.

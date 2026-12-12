@@ -1,8 +1,12 @@
-# Community Address Book for RustDesk – Sicherheitsstatus, Release 0.6.8
+# Community Address Book for RustDesk – Sicherheitsstatus, Release 0.6.9
 
-**Stand:** 10.12.2026
+**Stand:** 12.12.2026
 
-**Version:** `0.6.8-debian-security` (Release 0.6.8)
+**Version:** `0.6.9-performance` (Release 0.6.9)
+
+## 0.6.9 – Geräteübersicht
+
+Die Anwendung berücksichtigt die Gruppenrechte bei der Zählung und Auswahl der Geräte vor der Aufteilung in Seiten.
 
 ## 0.6.8 – Debian-Sicherheitsupdate
 
