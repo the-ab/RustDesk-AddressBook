@@ -26,6 +26,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from io import BytesIO, StringIO
+from itertools import batched
 from pathlib import Path
 
 import pyotp
@@ -51,6 +52,7 @@ from flask import (
 )
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import bindparam, false, or_, text
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
@@ -167,6 +169,12 @@ TRANSLATIONS = {
         "dashboard.recent": "Recently changed",
         "dashboard.no_devices": "No devices created yet.",
         "devices.title": "Devices",
+        "devices.pages": "Device pages",
+        "devices.range": "{first}–{last} of {total}",
+        "devices.first_page": "First page",
+        "devices.previous_page": "Previous page",
+        "devices.next_page": "Next page",
+        "devices.last_page": "Last page",
         "devices.subtitle": "Search, filter, check online status and connect directly with RustDesk.",
         "devices.add_device": "Add device",
         "devices.live_status": "Live status hbbs",
@@ -854,6 +862,7 @@ def _migrate_schema() -> None:
         conn.exec_driver_sql("CREATE UNIQUE INDEX IF NOT EXISTS uq_users_oidc_identity ON users(oidc_issuer, oidc_subject) WHERE oidc_subject IS NOT NULL")
         conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_user_groups_user_id ON user_groups(user_id)")
         conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_user_groups_group_id ON user_groups(group_id)")
+        conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_devices_group_id ON devices(group_id)")
         conn.exec_driver_sql("UPDATE users SET session_version=1 WHERE session_version IS NULL OR session_version < 1")
 
         signature_version = int(current_app.config.get("SECURITY_SIGNATURE_VERSION", 2))
@@ -1461,6 +1470,13 @@ def register_hooks(app: Flask) -> None:
 
     @app.after_request
     def add_security_headers(response):
+        if (
+            request.endpoint == "static"
+            and request.args.get("v") == current_app.config["APP_VERSION"]
+            and request.path.endswith((".css", ".js"))
+            and response.status_code in {200, 304}
+        ):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "same-origin")
@@ -2165,12 +2181,22 @@ def register_routes(app: Flask) -> None:
         else:
             query = query.order_by(Device.online.desc(), Device.favorite.desc(), Device.name.asc())
 
-        all_devices = query.all()
+        per_page = 50
+        total = query.order_by(None).count()
+        pages = max(1, (total + per_page - 1) // per_page)
+        page = min(pages, max(1, request.args.get("page", 1, type=int)))
+        offset = (page - 1) * per_page
+        devices_on_page = query.order_by(Device.id.asc()).offset(offset).limit(per_page).all()
         groups = _visible_groups()
-        available_os = sorted({row[0] for row in _visible_device_query().with_entities(Device.os).filter(Device.os.isnot(None)).all() if row[0]})
+        os_query = _visible_device_query().with_entities(Device.os).filter(Device.os.isnot(None), Device.os != "")
+        available_os = [row.os for row in os_query.distinct().order_by(Device.os)]
         return render_template(
             "devices.html",
-            devices=all_devices,
+            devices=devices_on_page,
+            page=page,
+            pages=pages,
+            total=total,
+            offset=offset,
             groups=groups,
             q=q,
             selected_group=group_id,
@@ -2302,7 +2328,8 @@ def register_routes(app: Flask) -> None:
                 db.session.commit()
                 flash("Gruppe wurde angelegt.", "success")
             return redirect(url_for("groups"))
-        return render_template("groups.html", groups=Group.query.order_by(Group.name.asc()).all())
+        device_counts = dict(db.session.query(Device.group_id, db.func.count(Device.id)).group_by(Device.group_id).all())
+        return render_template("groups.html", groups=Group.query.order_by(Group.name.asc()).all(), device_counts=device_counts)
 
     @app.route("/groups/<int:group_id>/edit", methods=["POST"])
     @admin_required
@@ -2502,22 +2529,32 @@ def register_routes(app: Flask) -> None:
     @app.route("/api/status/auto-check", methods=["POST"])
     @admin_required
     def api_status_auto_check():
-        auto = _get_auto_status_settings()
-        if not auto["enabled"]:
-            return jsonify({"ok": True, "skipped": True, "reason": "auto_disabled"})
-        if _get_status_settings()["source"] != "hbbs":
-            return jsonify({"ok": True, "skipped": True, "reason": "status_source_not_hbbs"})
-        last_epoch = _get_status_last_checked_epoch()
-        now_epoch = int(time.time())
-        if last_epoch and now_epoch - last_epoch < auto["interval_seconds"]:
-            return jsonify({"ok": True, "skipped": True, "reason": "not_due", "next_in": auto["interval_seconds"] - (now_epoch - last_epoch)})
-        try:
-            result = _sync_hbbs_live_status(trigger="Automatik")
-        except RustDeskLiveStatusError as exc:
-            db.session.rollback()
-            _record_status_check(False, str(exc), trigger="Automatik")
-            return jsonify({"ok": False, "error": str(exc)}), 200
-        return jsonify({"ok": True, "skipped": False, **result})
+        # Hold a separate lock across the due check and network call. Closing
+        # the file releases it even when a worker terminates mid-request.
+        lock_path = Path(current_app.config["DATA_DIR"]) / ".hbbs-auto.lock"
+        with lock_path.open("a+b") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return jsonify({"ok": True, "skipped": True, "reason": "in_progress"})
+
+            g.pop("rab_settings", None)
+            auto = _get_auto_status_settings()
+            if not auto["enabled"]:
+                return jsonify({"ok": True, "skipped": True, "reason": "auto_disabled"})
+            if _get_status_settings()["source"] != "hbbs":
+                return jsonify({"ok": True, "skipped": True, "reason": "status_source_not_hbbs"})
+            last_epoch = _get_status_last_checked_epoch()
+            now_epoch = int(time.time())
+            if last_epoch and now_epoch - last_epoch < auto["interval_seconds"]:
+                return jsonify({"ok": True, "skipped": True, "reason": "not_due", "next_in": auto["interval_seconds"] - (now_epoch - last_epoch)})
+            try:
+                result = _sync_hbbs_live_status(trigger="auto")
+            except RustDeskLiveStatusError as exc:
+                db.session.rollback()
+                _record_status_check(False, str(exc), trigger="auto")
+                return jsonify({"ok": False, "error": str(exc)}), 200
+            return jsonify({"ok": True, "skipped": False, **result})
 
     @app.route("/sync/rustdesk-mounted-import", methods=["POST"])
     @admin_required
@@ -3073,56 +3110,67 @@ def _import_from_rustdesk_sqlite(db_path: Path, default_group_name: str, update_
     created = updated = skipped = blocked = status_values_seen = 0
     blocked_ids = _blocked_import_ids()
 
-    for row in _read_rustdesk_peer_rows(db_path):
-        rustdesk_id = _normalize_import_block_id(row["id"])
-        if not rustdesk_id:
-            skipped += 1
-            continue
-        if rustdesk_id in blocked_ids:
-            blocked += 1
-            continue
+    rows = _read_rustdesk_peer_rows(db_path)
+    for batch in batched(rows, 400):
+        peers = [(_normalize_import_block_id(row["id"]), row) for row in batch]
+        ids = {peer_id for peer_id, _ in peers if peer_id and peer_id not in blocked_ids}
+        by_id = {}
+        if ids:
+            # Keep the first device for an ID, including across batch boundaries.
+            for device in Device.query.filter(Device.rustdesk_id.in_(ids)).order_by(Device.id):
+                by_id.setdefault(device.rustdesk_id, device)
 
-        existing = Device.query.filter_by(rustdesk_id=rustdesk_id).first()
-        if existing and not update_existing:
-            skipped += 1
-            continue
+        for rustdesk_id, row in peers:
+            if not rustdesk_id:
+                skipped += 1
+                continue
+            if rustdesk_id in blocked_ids:
+                blocked += 1
+                continue
 
-        note = _safe_text(row["note"] if "note" in row.keys() else "")
-        raw_info = _safe_text(row["info"] if "info" in row.keys() else "")
-        info = _parse_rustdesk_info(raw_info)
-        name = _guess_rustdesk_device_name(rustdesk_id, note, info)
-        os_name = _guess_rustdesk_os(info)
-        status = _safe_text(row["status"] if "status" in row.keys() else "")
-        if status:
-            status_values_seen += 1
-        created_at = _safe_text(row["created_at"] if "created_at" in row.keys() else "")
-        notes = _build_rustdesk_import_notes(note, raw_info, status, created_at)
+            existing = by_id.get(rustdesk_id)
+            if existing and not update_existing:
+                skipped += 1
+                continue
 
-        if existing:
-            existing.name = existing.name or name
-            existing.customer = existing.customer or ""
-            existing.location = existing.location or ""
-            existing.os = existing.os or os_name
-            existing.notes = existing.notes or notes
-            existing.group = existing.group or group
-            # Online wird bewusst nicht aus peer.status übernommen. Der Live-Status kommt über hbbs.
-            updated += 1
-        else:
-            device = Device(
-                name=name,
-                rustdesk_id=rustdesk_id,
-                customer="",
-                location="",
-                os=os_name,
-                tags="rustdesk-server-import",
-                notes=notes,
-                favorite=False,
-                online=False,
-                group=group,
-                encrypted_password=encrypt_value(""),
-            )
-            db.session.add(device)
-            created += 1
+            note = _safe_text(row["note"] if "note" in row.keys() else "")
+            raw_info = _safe_text(row["info"] if "info" in row.keys() else "")
+            info = _parse_rustdesk_info(raw_info)
+            name = _guess_rustdesk_device_name(rustdesk_id, note, info)
+            os_name = _guess_rustdesk_os(info)
+            status = _safe_text(row["status"] if "status" in row.keys() else "")
+            if status:
+                status_values_seen += 1
+            created_at = _safe_text(row["created_at"] if "created_at" in row.keys() else "")
+            notes = _build_rustdesk_import_notes(note, raw_info, status, created_at)
+
+            if existing:
+                existing.name = existing.name or name
+                existing.customer = existing.customer or ""
+                existing.location = existing.location or ""
+                existing.os = existing.os or os_name
+                existing.notes = existing.notes or notes
+                if existing.group_id is None:
+                    existing.group = group
+                # Online wird bewusst nicht aus peer.status übernommen. Der Live-Status kommt über hbbs.
+                updated += 1
+            else:
+                device = Device(
+                    name=name,
+                    rustdesk_id=rustdesk_id,
+                    customer="",
+                    location="",
+                    os=os_name,
+                    tags="rustdesk-server-import",
+                    notes=notes,
+                    favorite=False,
+                    online=False,
+                    group=group,
+                    encrypted_password=encrypt_value(""),
+                )
+                db.session.add(device)
+                by_id[rustdesk_id] = device
+                created += 1
 
     db.session.commit()
     return {
@@ -3946,7 +3994,7 @@ def _sync_hbbs_live_status(*, trigger: str) -> dict:
                 online_count += 1
             else:
                 offline_count += 1
-    db.session.commit()
+    # Commit device changes and the corresponding summary together.
     message = _t("status.last_summary", "{online} online, {offline} offline, {updated} geändert").format(online=online_count, offline=offline_count, updated=updated)
     _record_status_check(True, message, trigger=trigger, online=online_count, offline=offline_count, updated=updated, states=last_states)
     return {"updated": updated, "online": online_count, "offline": offline_count, "states": last_states}
@@ -3954,15 +4002,17 @@ def _sync_hbbs_live_status(*, trigger: str) -> dict:
 
 def _record_status_check(ok: bool, message: str, *, trigger: str, online: int | None = None, offline: int | None = None, updated: int | None = None, states: str = "") -> None:
     now_epoch = int(time.time())
-    _set_setting("status_last_checked_epoch", str(now_epoch))
-    _set_setting("status_last_checked_at", datetime.fromtimestamp(now_epoch).strftime("%d.%m.%Y %H:%M:%S"))
-    _set_setting("status_last_ok", "1" if ok else "0")
-    _set_setting("status_last_trigger", trigger)
-    _set_setting("status_last_message", str(message)[:500])
-    _set_setting("status_last_online", "" if online is None else str(online))
-    _set_setting("status_last_offline", "" if offline is None else str(offline))
-    _set_setting("status_last_updated", "" if updated is None else str(updated))
-    _set_setting("status_last_states", states[:200])
+    _set_settings_bulk({
+        "status_last_checked_epoch": str(now_epoch),
+        "status_last_checked_at": datetime.fromtimestamp(now_epoch).strftime("%d.%m.%Y %H:%M:%S"),
+        "status_last_ok": "1" if ok else "0",
+        "status_last_trigger": trigger,
+        "status_last_message": str(message)[:500],
+        "status_last_online": "" if online is None else str(online),
+        "status_last_offline": "" if offline is None else str(offline),
+        "status_last_updated": "" if updated is None else str(updated),
+        "status_last_states": states[:200],
+    })
 
 
 def _get_status_last_checked_epoch() -> int:
@@ -4741,15 +4791,17 @@ def _check_online_update_available() -> dict:
 
 
 def _record_update_check(result: dict) -> None:
-    _set_setting("update_last_checked_at", str(result.get("checked_at", ""))[:64])
-    _set_setting("update_last_checked_ts", str(int(time.time())))
-    _set_setting("update_last_ok", "1" if result.get("ok") else "0")
-    _set_setting("update_last_message", str(result.get("message", ""))[:500])
-    _set_setting("update_last_file", str(result.get("latest_file", ""))[:255])
-    _set_setting("update_last_url", str(result.get("download_url", ""))[:500])
-    _set_setting("update_last_available", "1" if result.get("update_available") else "0")
     notes = result.get("release_notes") or []
-    _set_setting("update_last_release_notes", "\n".join(str(item) for item in notes)[:4000])
+    _set_settings_bulk({
+        "update_last_checked_at": str(result.get("checked_at", ""))[:64],
+        "update_last_checked_ts": str(int(time.time())),
+        "update_last_ok": "1" if result.get("ok") else "0",
+        "update_last_message": str(result.get("message", ""))[:500],
+        "update_last_file": str(result.get("latest_file", ""))[:255],
+        "update_last_url": str(result.get("download_url", ""))[:500],
+        "update_last_available": "1" if result.get("update_available") else "0",
+        "update_last_release_notes": "\n".join(str(item) for item in notes)[:4000],
+    })
 
 
 def _get_update_check_info() -> dict:
@@ -4910,12 +4962,13 @@ def _oidc_email_allowed(email: str, settings: dict) -> bool:
 
 
 def _set_settings_bulk(values: dict[str, str]) -> None:
-    for key, value in values.items():
-        setting = Setting.query.filter_by(key=key).first()
-        if setting:
-            setting.value = str(value)
-        else:
-            db.session.add(Setting(key=key, value=str(value)))
+    if not values:
+        return
+    statement = sqlite_insert(Setting).values([{"key": key, "value": str(value)} for key, value in values.items()])
+    db.session.execute(statement.on_conflict_do_update(
+        index_elements=[Setting.key],
+        set_={"value": statement.excluded.value, "updated_at": statement.excluded.updated_at},
+    ))
     db.session.commit()
     if has_request_context():
         g.pop("rab_settings", None)

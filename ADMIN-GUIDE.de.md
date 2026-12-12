@@ -1,5 +1,12 @@
 # Community-Adressbuch für RustDesk – Administratorhandbuch
 
+## Vorschau 0.6.9
+
+- Die Geräteansicht lädt 50 Einträge pro Seite. Suche, Filter und Sortierung gelten für alle sichtbaren Geräte.
+- Die Gruppenübersicht zählt Geräte in einer gemeinsamen Abfrage. Der SQLite-Import gleicht RustDesk-IDs blockweise ab.
+- Parallele automatische hbbs-Abfragen teilen sich einen Prüflauf. Status- und Updateergebnisse werden jeweils in einer Transaktion gespeichert.
+- Browser speichern versionierte CSS- und JavaScript-Dateien länger. Gunicorn startet im schreibgeschützten Container ohne Steuer-Socket.
+
 ## Version 0.6.8 — 10.12.2026
 
 Diese Anleitung beschreibt Release 0.6.8, veröffentlicht am 10.12.2026. Signierte Quellpakete stehen in GitHub Releases bereit; GHCR-Images verwenden die Tags 0.6.8 und latest.
@@ -169,6 +176,8 @@ Das Dashboard zeigt Geräteanzahl, Favoriten, Online-Geräte, Favoritenliste, zu
 Die gewählte Ansicht wird in der Sitzung gespeichert. Auf Smartphones werden Listenzeilen als beschriftete Karten dargestellt.
 
 ## 5. Geräteverwaltung
+
+**0.6.9** – Die Geräteansicht lädt 50 Einträge pro Seite. Suche, Filter und Sortierung gelten für alle sichtbaren Geräte. Mit den Pfeilen unter den Ergebnissen wechselst du die Seite oder springst zum Anfang oder Ende. Beim Wechsel zwischen Karten, Liste und Symbolen bleibt die Seite erhalten. Eine neue Suche oder Filterung beginnt auf der ersten Seite.
 
 Felder:
 

@@ -1,5 +1,12 @@
 # Community-Adressbuch für RustDesk – Releasehistorie
 
+## 0.6.9 – Leistungsverbesserungen
+
+- Die Geräteansicht lädt 50 Einträge pro Seite. Suche, Filter und Sortierung gelten für alle sichtbaren Geräte.
+- Die Gruppenübersicht zählt Geräte in einer gemeinsamen Abfrage. Der SQLite-Import gleicht RustDesk-IDs blockweise ab.
+- Parallele automatische hbbs-Abfragen teilen sich einen Prüflauf. Status- und Updateergebnisse werden jeweils in einer Transaktion gespeichert.
+- Browser speichern versionierte CSS- und JavaScript-Dateien länger. Gunicorn startet im schreibgeschützten Container ohne Steuer-Socket.
+
 ## 0.6.8 – Debian-Sicherheitsupdate
 
 - Debian-glibc mindestens auf 2.41-12+deb13u6 aktualisieren (CVE-2026-136270). Die bisherigen Architekturen und signierten Update-Wege bleiben erhalten.

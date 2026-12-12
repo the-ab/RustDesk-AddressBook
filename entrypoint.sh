@@ -11,7 +11,7 @@ APP_ENABLE_HTTPS="${APP_ENABLE_HTTPS:-true}"
 HTTPS_CERT_FILE="${HTTPS_CERT_FILE:-/data/certs/addressbook.crt}"
 HTTPS_KEY_FILE="${HTTPS_KEY_FILE:-/data/certs/addressbook.key}"
 
-base_args="--workers ${APP_WORKERS} --threads ${APP_THREADS} --timeout ${APP_TIMEOUT} --access-logfile - --error-logfile - wsgi:app"
+base_args="--no-control-socket --workers ${APP_WORKERS} --threads ${APP_THREADS} --timeout ${APP_TIMEOUT} --access-logfile - --error-logfile - wsgi:app"
 
 if [ "${APP_ENABLE_HTTPS}" = "true" ] || [ "${APP_ENABLE_HTTPS}" = "1" ] || [ "${APP_ENABLE_HTTPS}" = "yes" ]; then
   export HTTPS_CERT_FILE HTTPS_KEY_FILE

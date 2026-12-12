@@ -29,14 +29,15 @@ def test_health_and_security_headers(client):
     assert response.get_json() == {"status": "ok"}
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
-    assert Config.APP_RELEASE_DATE == "2026-12-10"
-    assert Path("VERSION").read_text(encoding="utf-8").strip() == "0.6.8"
+    assert Config.APP_RELEASE_DATE == "2026-12-12"
+    assert Path("VERSION").read_text(encoding="utf-8").strip() == "0.6.9"
 
 
 def test_setup_requires_the_server_token(client, clean_app):
     csrf = set_csrf(client)
     response = client.post(
         "/setup",
+        buffered=True,
         data={
             "csrf_token": csrf,
             "setup_token": "wrong-token",
@@ -52,6 +53,7 @@ def test_setup_requires_the_server_token(client, clean_app):
     csrf = set_csrf(client, "valid-setup-csrf")
     response = client.post(
         "/setup",
+        buffered=True,
         data={
             "csrf_token": csrf,
             "setup_token": clean_app.config["SETUP_TOKEN"],
@@ -115,6 +117,7 @@ def test_regular_user_group_visibility_and_admin_denial(client, clean_app):
     csrf = set_csrf(client)
     response = client.post(
         "/login",
+        buffered=True,
         data={"csrf_token": csrf, "username": "reader", "password": "reader-password-123"},
         follow_redirects=False,
     )
@@ -125,7 +128,7 @@ def test_regular_user_group_visibility_and_admin_denial(client, clean_app):
     assert b"Visible device" in devices.data
     assert b"Hidden device" not in devices.data
     assert b"Ungrouped device" not in devices.data
-    assert client.get("/groups").status_code == 403
+    assert client.get("/groups", buffered=True).status_code == 403
 
 
 def test_restore_rejects_symbolic_links(clean_app, tmp_path):
@@ -214,8 +217,8 @@ def test_administrator_pages_render(client, clean_app):
         page = client.get(path)
         assert page.status_code == 200, path
         if path == "/":
-            assert b"0.6.8" in page.data
-            assert b"2026-12-10" in page.data
+            assert b"0.6.9" in page.data
+            assert b"2026-12-12" in page.data
 
 
 def test_ghcr_compose_bundle():

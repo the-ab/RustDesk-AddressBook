@@ -1,5 +1,12 @@
 # Community Address Book for RustDesk – Admin Guide
 
+## Preview 0.6.9
+
+- The device view loads 50 entries per page. Search, filters and sorting apply to all visible devices.
+- The groups page counts devices in one query. SQLite imports look up RustDesk IDs in batches.
+- Concurrent automatic hbbs checks share one run. Each status or update result is saved in a single transaction.
+- Browsers cache versioned CSS and JavaScript files for longer. Gunicorn starts without a control socket in the read-only container.
+
 ## Version 0.6.8 — 2026-12-10
 
 This guide covers release 0.6.8, published on 2026-12-10. Signed source packages are available from GitHub Releases; GHCR images use tags 0.6.8 and latest.
@@ -130,6 +137,8 @@ The dashboard shows counters, online devices, favorites and recently changed dev
 The selected view is stored in the session and used on Dashboard and Devices. On small screens, list tables are transformed into labelled cards instead of forcing the entire page to scroll sideways.
 
 ## Devices
+
+**0.6.9** – The device view loads 50 entries per page. Search, filters and sorting apply to all visible devices. Use the arrows below the results to move between pages or jump to the beginning or end. Changing between cards, list and icons keeps your page. Applying a new filter starts on the first page.
 
 - Administrators can create, edit and delete devices. Regular users cannot change device data. Deleting a device automatically blocks its RustDesk ID for future imports.
 - **Connect**: opens a `rustdesk://` link. A stored password is decrypted only when the link is requested. After the sensitive-action window expires, reauthentication is required and the action is audited.

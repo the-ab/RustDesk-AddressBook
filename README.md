@@ -6,6 +6,13 @@ A self-hosted web address book for RustDesk environments, packaged as a Docker p
 
 > English is the default documentation language. The German edition is available as [`README.de.md`](README.de.md).
 
+## Preview 0.6.9
+
+- The device view loads 50 entries per page. Search, filters and sorting apply to all visible devices.
+- The groups page counts devices in one query. SQLite imports look up RustDesk IDs in batches.
+- Concurrent automatic hbbs checks share one run. Each status or update result is saved in a single transaction.
+- Browsers cache versioned CSS and JavaScript files for longer. Gunicorn starts without a control socket in the read-only container.
+
 ## New in 0.6.8
 
 Released on 2026-12-10. Signed source packages are available from GitHub Releases; the GHCR image is published as 0.6.8 and latest.
