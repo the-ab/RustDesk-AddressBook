@@ -1,8 +1,12 @@
-# Community Address Book for RustDesk — security status, release 0.6.9
+# Community Address Book for RustDesk — security status, release 0.6.10
 
-**Date:** 2026-12-12
+**Date:** 2026-12-21
 
-**Version:** `0.6.9-performance` (release 0.6.9)
+**Version:** `0.6.10-debian-security` (release 0.6.10)
+
+## 0.6.10
+
+- Apply the Debian shadow security update (CVE-2026-150246), requiring passwd version 1:4.17.5-0+deb13u1 or later.
 
 ## 0.6.9 – Device view
 
