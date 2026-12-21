@@ -29,8 +29,8 @@ def test_health_and_security_headers(client):
     assert response.get_json() == {"status": "ok"}
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert "default-src 'self'" in response.headers["Content-Security-Policy"]
-    assert Config.APP_RELEASE_DATE == "2026-12-12"
-    assert Path("VERSION").read_text(encoding="utf-8").strip() == "0.6.9"
+    assert Config.APP_RELEASE_DATE == "2026-12-21"
+    assert Path("VERSION").read_text(encoding="utf-8").strip() == "0.6.10"
 
 
 def test_setup_requires_the_server_token(client, clean_app):
@@ -217,8 +217,8 @@ def test_administrator_pages_render(client, clean_app):
         page = client.get(path)
         assert page.status_code == 200, path
         if path == "/":
-            assert b"0.6.9" in page.data
-            assert b"2026-12-12" in page.data
+            assert b"0.6.10" in page.data
+            assert b"2026-12-21" in page.data
 
 
 def test_ghcr_compose_bundle():

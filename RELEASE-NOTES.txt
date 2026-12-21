@@ -1,13 +1,7 @@
-0.6.9-performance — 2026-12-12 (release)
+0.6.10-debian-security — 2026-12-21 (release)
 
 [de]
-- Die Geräteansicht lädt 50 Einträge pro Seite. Suche, Filter und Sortierung gelten für alle sichtbaren Geräte.
-- Die Gruppenübersicht zählt Geräte in einer gemeinsamen Abfrage. Der SQLite-Import gleicht RustDesk-IDs blockweise ab.
-- Parallele automatische hbbs-Abfragen teilen sich einen Prüflauf. Status- und Updateergebnisse werden jeweils in einer Transaktion gespeichert.
-- Browser speichern versionierte CSS- und JavaScript-Dateien länger. Gunicorn startet im schreibgeschützten Container ohne Steuer-Socket.
+- Debian-Sicherheitsupdate für shadow einspielen (CVE-2026-150246); erforderlich ist passwd ab 1:4.17.5-0+deb13u1.
 
 [en]
-- The device view loads 50 entries per page. Search, filters and sorting apply to all visible devices.
-- The groups page counts devices in one query. SQLite imports look up RustDesk IDs in batches.
-- Concurrent automatic hbbs checks share one run. Each status or update result is saved in a single transaction.
-- Browsers cache versioned CSS and JavaScript files for longer. Gunicorn starts without a control socket in the read-only container.
+- Apply the Debian shadow security update (CVE-2026-150246), requiring passwd version 1:4.17.5-0+deb13u1 or later.

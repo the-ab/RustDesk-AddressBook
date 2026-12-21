@@ -1,5 +1,9 @@
 # Community-Adressbuch für RustDesk – Releasehistorie
 
+## 0.6.10
+
+- Debian-Sicherheitsupdate für shadow einspielen (CVE-2026-150246); erforderlich ist passwd ab 1:4.17.5-0+deb13u1.
+
 ## 0.6.9 – Leistungsverbesserungen
 
 Veröffentlicht am 12.12.2026.
