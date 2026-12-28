@@ -12,7 +12,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tzdata ca-certificates libffi8 libjpeg62-turbo zlib1g \
     && printf '%s\n' 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie-backports main' > /etc/apt/sources.list.d/rab-backports.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends openssh-client/trixie-backports \
+    && apt-get install -y --no-install-recommends openssh-client/trixie-backports openssh-common/trixie-backports systemd-standalone-sysusers \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' openssh-client)" ge 1:10.6p2-1~bpo13+1 \
     && rm -f /etc/apt/sources.list.d/rab-backports.list \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge 2.41-12+deb13u6 \
