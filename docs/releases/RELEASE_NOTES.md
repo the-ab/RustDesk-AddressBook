@@ -1,5 +1,9 @@
 # Community Address Book for RustDesk — release notes
 
+## 0.6.11
+
+- Apply the OpenSSH client security update for CVE-2026-60002 using signed Debian Trixie backports (openssh-client version 1:10.6p2-1~bpo13+1 or later).
+
 ## 0.6.10
 
 - Apply the Debian shadow security update (CVE-2026-150246), requiring passwd version 1:4.17.5-0+deb13u1 or later.

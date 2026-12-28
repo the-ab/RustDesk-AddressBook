@@ -1,5 +1,9 @@
 # Community-Adressbuch für RustDesk – Releasehistorie
 
+## 0.6.11
+
+- OpenSSH-Client-Sicherheitsupdate für CVE-2026-60002 aus signierten Debian-Trixie-Backports einspielen (openssh-client ab 1:10.6p2-1~bpo13+1).
+
 ## 0.6.10
 
 - Debian-Sicherheitsupdate für shadow einspielen (CVE-2026-150246); erforderlich ist passwd ab 1:4.17.5-0+deb13u1.
