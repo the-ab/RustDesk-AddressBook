@@ -1,8 +1,12 @@
-# Community Address Book for RustDesk — security status, release 0.6.10
+# Community Address Book for RustDesk — security status, release 0.6.11
 
-**Date:** 2026-12-21
+**Date:** 2026-12-28
 
-**Version:** `0.6.10-debian-security` (release 0.6.10)
+**Version:** `0.6.11-openssh-security` (release 0.6.11)
+
+## 0.6.11
+
+- Apply the OpenSSH client security update for CVE-2026-60002 using signed Debian Trixie backports (openssh-client version 1:10.6p2-1~bpo13+1 or later).
 
 ## 0.6.10
 
