@@ -9,6 +9,7 @@ import sys
 import tarfile
 import zipfile
 from pathlib import Path
+from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
@@ -189,7 +190,15 @@ def test_restore_refuses_an_active_other_request(store, clean_app, tmp_path):
 
 def test_backup_names_do_not_overwrite_even_on_random_collision(store, clean_app, tmp_path, monkeypatch):
     data_dir, _, _ = store
+    class FixedDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 1, 1, tzinfo=tz)
+
     with clean_app.app_context():
+        # A filename collision requires both its timestamp and random suffix to
+        # match; freeze both so crossing a second cannot invalidate this test.
+        monkeypatch.setattr(application, 'datetime', FixedDateTime)
         monkeypatch.setattr(application.secrets, 'token_hex', lambda size: 'fixed-token')
         filename = application._create_database_backup(data_dir / 'addressbook.db', tmp_path)
         original = (tmp_path / filename).read_bytes()
