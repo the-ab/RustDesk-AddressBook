@@ -149,7 +149,6 @@ def test_pending_restore_blocks_requests_and_recovers_after_process_exit(store, 
     old = (data_dir / 'config.json').read_bytes()
     code = '''
 import os
-from datetime import datetime
 from pathlib import Path
 from app import restore
 root = Path(os.environ['APP_DATA_DIR'])
@@ -191,6 +190,7 @@ def test_restore_refuses_an_active_other_request(store, clean_app, tmp_path):
 
 def test_backup_names_do_not_overwrite_even_on_random_collision(store, clean_app, tmp_path, monkeypatch):
     data_dir, _, _ = store
+
     class FixedDateTime(datetime):
         @classmethod
         def now(cls, tz=None):
