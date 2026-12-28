@@ -8,8 +8,8 @@ import subprocess
 import sys
 import tarfile
 import zipfile
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -149,6 +149,7 @@ def test_pending_restore_blocks_requests_and_recovers_after_process_exit(store, 
     old = (data_dir / 'config.json').read_bytes()
     code = '''
 import os
+from datetime import datetime
 from pathlib import Path
 from app import restore
 root = Path(os.environ['APP_DATA_DIR'])
